@@ -150,7 +150,10 @@ export const webviewTest = baseTest.extend<WebViewTestFixtures, WebViewWorkerFix
     await run(page);
     // The shared Mobile Safari cookie store persists across tests; clear it
     // while still on the test's domain (webview cookies are domain-scoped).
-    await page.context().clearCookies().catch(() => {});
+    await Promise.race([
+      page.context().clearCookies().catch(() => {}),
+      new Promise<void>(resolve => { setTimeout(resolve, 5000).unref(); }),
+    ]);
     await browser.close();
   },
 
